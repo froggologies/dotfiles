@@ -1,0 +1,114 @@
+# Kiro CLI pre block. Keep at the top of this file.
+if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
+	[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh"
+fi
+
+# =============================================================================
+# Environment & Path
+# =============================================================================
+export HOMEBREW_PREFIX="$(brew --prefix)"
+
+# =============================================================================
+# Options & History
+# =============================================================================
+setopt autocd
+setopt correct
+setopt appendhistory
+setopt sharehistory
+setopt hist_ignore_space
+setopt hist_ignore_all_dups
+setopt hist_ignore_dups
+setopt hist_save_no_dups
+setopt hist_find_no_dups
+
+HISTSIZE=50000
+SAVEHIST=50000
+HISTDUP=erase
+
+bindkey "^p" history-search-backward
+bindkey "^n" history-search-forward
+autoload -Uz select-word-style
+select-word-style bash
+
+# =============================================================================
+# Completions
+# =============================================================================
+if type brew &>/dev/null; then
+	FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
+fi
+
+fpath=("$HOME/.zsh/completions" $fpath)
+
+autoload -Uz compinit
+compinit
+
+# Google Cloud SDK completion
+# if [[ -f "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc" ]]; then
+#    source "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc"
+# fi
+
+# Terraform completion
+# complete -o nospace -C "$(command -v terraform)" terraform
+
+# =============================================================================
+# Tools & Integrations
+# =============================================================================
+# mise
+eval "$(mise activate zsh)"
+
+# oh-my-posh
+if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ]; then
+    eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/froggologies.omp.yaml)"
+fi
+
+# =============================================================================
+# Aliases & Functions
+# =============================================================================
+alias ...="cd ../../"
+alias ....="cd ../../../"
+alias .....="cd ../../../../"
+alias ls="eza --icons=auto --group-directories-first"
+alias ll="ls -l"
+alias la="ls -la"
+alias lt="ls -T"
+alias cb='for i in {0..15}; do printf "%3d: \e[48;5:${i}m   \e[0m " $i; [[ $((($i+1)%8)) == 0 ]] && echo; done'
+
+alias k='kubectl'
+
+man() {
+  command man "$@" | col -bx | bat -l man --paging=always --style=plain
+}
+
+# Sketchybar interactivity overloads
+# function brew() {
+#   command brew "$@"
+
+#   if [[ $* =~ (upgrade|update|outdated) ]]; then
+#     sketchybar --trigger brew_update
+#   fi
+# }
+
+function chezmoi() {
+  command chezmoi "$@"
+
+  if [[ $* =~ apply ]]; then
+    sketchybar --trigger brew_update
+  fi
+}
+
+# Set grc aliases
+[[ -s "/opt/homebrew/etc/grc.zsh" ]] && source /opt/homebrew/etc/grc.zsh
+
+# Added by Antigravity IDE
+export PATH="/Users/accordmacbook/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# zsh-autosuggestions
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# zsh-fast-syntax-highlighting
+source /opt/homebrew/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+
+# Kiro CLI post block. Keep at the bottom of this file.
+if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
+	[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
+fi
