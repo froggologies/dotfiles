@@ -5,3 +5,11 @@ doc
 {{ if or (ne .chezmoi.os "darwin") (ne .chezmoi.hostname "MDTMAC664160VV4") (not (lookPath "caddy")) }}
 Caddyfile
 {{ end }}
+
+{{ if not (or (lookPath "antidote") (stat "/opt/homebrew/opt/antidote") (stat "/usr/local/opt/antidote")) }}
+.zsh_plugins.txt
+{{ end }}
+
+{{ if or (ne .chezmoi.os "darwin") (not (lookPath "brew")) }}
+1_homebrew.sh
+{{ end }}

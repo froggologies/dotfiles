@@ -1,0 +1,5 @@
+{{- $antigravity := joinPath .chezmoi.homeDir ".antigravity-ide/antigravity-ide/bin" }}
+{{- if stat $antigravity }}
+# antigravity
+export PATH="{{ $antigravity }}:$PATH"
+{{- end }}

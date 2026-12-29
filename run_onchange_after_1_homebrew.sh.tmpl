@@ -1,12 +1,10 @@
-{{ if eq .chezmoi.os "darwin" -}}
-
+{{ if and (eq .chezmoi.os "darwin") (lookPath "brew") -}}
 #!/bin/sh
 
 # Brewfile hash: {{ include "./src/Brewfile" | sha256sum }}
 
 echo "\033[1;38;5;11m\n❯ Synchronizing Homebrew packages\033[0m"
-Brewfile=~/.local/share/chezmoi/src/Brewfile
-brew bundle -v --no-upgrade --file=$Brewfile
-brew bundle cleanup -v --file=$Brewfile
-
-{{- end }}
+Brewfile={{ joinPath .chezmoi.sourceDir "src/Brewfile" | quote }}
+brew bundle -v --no-upgrade --file="$Brewfile"
+brew bundle cleanup -v --file="$Brewfile"
+{{ end -}}
