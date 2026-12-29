@@ -5,6 +5,25 @@ if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal
 fi
 
 {{ end -}}
+# =============================================================================
+# Environment & PATH
+# =============================================================================
+{{- $antigravity := joinPath .chezmoi.homeDir ".antigravity-ide/antigravity-ide/bin" }}
+{{- if stat $antigravity }}
+export PATH="{{ $antigravity }}:$PATH"
+{{- end }}
+
+if command -v brew &>/dev/null; then
+  HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-$(brew --prefix)}"
+fi
+
+# =============================================================================
+# Plugins
+# =============================================================================
+if [[ -n "${HOMEBREW_PREFIX}" && -f "${HOMEBREW_PREFIX}/opt/antidote/share/antidote/antidote.zsh" ]]; then
+  source "${HOMEBREW_PREFIX}/opt/antidote/share/antidote/antidote.zsh"
+  antidote load
+fi
 
 # =============================================================================
 # Options & History
@@ -15,7 +34,6 @@ setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space
 setopt hist_ignore_all_dups
-setopt hist_ignore_dups
 setopt hist_save_no_dups
 setopt hist_find_no_dups
 
@@ -33,8 +51,8 @@ select-word-style bash
 # =============================================================================
 fpath=("$HOME/.zsh/completions" $fpath)
 
-if command -v brew &>/dev/null; then
-    fpath=("$(brew --prefix)/share/zsh-completions" $fpath)
+if [[ -n "${HOMEBREW_PREFIX}" ]]; then
+  fpath=("${HOMEBREW_PREFIX}/share/zsh-completions" $fpath)
 fi
 
 autoload -Uz compinit
@@ -42,19 +60,16 @@ compinit
 
 {{ if lookPath "gcloud" -}}
 # Google Cloud SDK completion
-HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-$(brew --prefix)}"
-if [[ -f "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc" ]]; then
+if [[ -n "${HOMEBREW_PREFIX}" && -f "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc" ]]; then
   source "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc"
 fi
 
 {{ end -}}
-
 {{ if lookPath "terraform" -}}
 # Terraform completion
 complete -o nospace -C "$(command -v terraform)" terraform
 
 {{ end -}}
-
 # =============================================================================
 # Tools & Integrations
 # =============================================================================
@@ -63,7 +78,6 @@ complete -o nospace -C "$(command -v terraform)" terraform
 eval "$(mise activate zsh)"
 
 {{ end -}}
-
 {{ if lookPath "oh-my-posh" -}}
 # oh-my-posh
 if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ]; then
@@ -71,6 +85,10 @@ if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal
 fi
 
 {{ end -}}
+# grc
+if [[ -n "${HOMEBREW_PREFIX}" && -s "${HOMEBREW_PREFIX}/etc/grc.zsh" ]]; then
+  source "${HOMEBREW_PREFIX}/etc/grc.zsh"
+fi
 
 # =============================================================================
 # Aliases & Functions
@@ -78,10 +96,15 @@ fi
 alias ...="cd ../../"
 alias ....="cd ../../../"
 alias .....="cd ../../../../"
+{{ if lookPath "eza" -}}
 alias ls="eza --icons=auto --group-directories-first"
 alias ll="ls -l"
 alias la="ls -la"
 alias lt="ls -T"
+{{ else -}}
+alias ll="ls -l"
+alias la="ls -la"
+{{ end -}}
 alias cb='for i in {0..15}; do printf "%3d: \e[48;5:${i}m   \e[0m " $i; [[ $((($i+1)%8)) == 0 ]] && echo; done'
 alias k='kubectl'
 
@@ -91,25 +114,10 @@ man() {
 }
 
 {{ end -}}
-
-# Set grc aliases
-[[ -s "/opt/homebrew/etc/grc.zsh" ]] && source /opt/homebrew/etc/grc.zsh
-
-{{- $antigravity := joinPath .chezmoi.homeDir ".antigravity-ide/antigravity-ide/bin" }}
-{{- if stat $antigravity }}
-export PATH="{{ $antigravity }}:$PATH"
-{{- end }}
-
-# zsh-autosuggestions
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-
-# zsh-fast-syntax-highlighting
-source /opt/homebrew/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-
-{{ if lookPath "kiro-clia" -}}
+{{ if lookPath "kiro-cli" -}}
 # Kiro CLI post block. Keep at the bottom of this file.
 if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
-	[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
+  [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
 fi
 
 {{ end -}}

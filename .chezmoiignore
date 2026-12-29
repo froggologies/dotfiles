@@ -1,3 +1,7 @@
-{{ if or (ne .chezmoi.os "darwin") (ne .chezmoi.hostname "MDTMAC664160VV4") }}
+src
+README.md
+doc
+
+{{ if or (ne .chezmoi.os "darwin") (ne .chezmoi.hostname "MDTMAC664160VV4") (not (lookPath "caddy")) }}
 Caddyfile
 {{ end }}
