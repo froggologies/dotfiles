@@ -10,7 +10,7 @@ README.md
 .config/btop
 {{ end }}
 
-{{ if not (or (lookPath "ghostty") (stat "/Applications/Ghostty.app")) }}
+{{ if not (stat "/Applications/Ghostty.app") }}
 .config/ghostty
 {{ end }}
 
