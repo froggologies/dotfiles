@@ -1,0 +1,11 @@
+[tools]
+node = "26"
+npm = "12"
+"npm:tidyup" = "latest"
+"npm:9router" = "latest"
+"npm:aicommits" = "latest"
+pnpm = "12"
+bun = "1.4"
+python = "3"
+java = "27"
+usage = "latest"
