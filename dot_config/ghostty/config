@@ -1,0 +1,7 @@
+theme = Catppuccin Mocha
+window-padding-x = 10
+window-padding-y = 10
+background-blur = true
+background-opacity = 0.8
+macos-titlebar-style = tabs
+macos-icon = blueprint
