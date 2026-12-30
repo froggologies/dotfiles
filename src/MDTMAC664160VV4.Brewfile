@@ -46,7 +46,6 @@ cask 'font-jetbrains-mono-nerd-font'
 
 # Terminals
 cask 'ghostty'
-cask 'kiro-cli'
 cask 'warp'
 
 # Development & Editors

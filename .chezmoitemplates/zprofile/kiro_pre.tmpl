@@ -1,4 +1,4 @@
-{{- if stat (joinPath .chezmoi.homeDir "Library/Application Support/kiro-cli/shell/zprofile.pre.zsh") }}
+{{- if lookPath "kiro-cli" }}
 # kiro-cli (pre)
 if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
     [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zprofile.pre.zsh"
