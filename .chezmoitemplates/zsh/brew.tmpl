@@ -1,5 +1,5 @@
-{{ if lookPath "brew" -}}
-{{- $brewPrefix := output "brew" "--prefix" | trim -}}
+{{- if lookPath "brew" }}
+{{- $brewPrefix := output "brew" "--prefix" | trim }}
 # brew
 if [[ -d "{{ $brewPrefix }}/share/zsh-completions" ]]; then
   fpath=("{{ $brewPrefix }}/share/zsh-completions" $fpath)

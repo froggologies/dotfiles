@@ -1,4 +1,4 @@
-{{ if lookPath "bat" -}}
+{{- if lookPath "bat" }}
 # bat
 man() {
   command man "$@" | col -bx | bat -l man --paging=always --style=plain

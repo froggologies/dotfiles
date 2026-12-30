@@ -1,9 +1,9 @@
-{{ if lookPath "gcloud" -}}
-{{- if lookPath "brew" -}}
-{{- $brewPrefix := output "brew" "--prefix" | trim -}}
+{{- if lookPath "gcloud" }}
+{{- if lookPath "brew" }}
+{{- $brewPrefix := output "brew" "--prefix" | trim }}
 # gcloud
 if [[ -f "{{ $brewPrefix }}/share/google-cloud-sdk/completion.zsh.inc" ]]; then
   source "{{ $brewPrefix }}/share/google-cloud-sdk/completion.zsh.inc"
 fi
-{{ end -}}
+{{- end }}
 {{ end -}}

@@ -1,9 +1,9 @@
-{{ if lookPath "grc" -}}
-{{- if lookPath "brew" -}}
-{{- $brewPrefix := output "brew" "--prefix" | trim -}}
+{{- if lookPath "grc" }}
+{{- if lookPath "brew" }}
+{{- $brewPrefix := output "brew" "--prefix" | trim }}
 # grc
 if [[ -s "{{ $brewPrefix }}/etc/grc.zsh" ]]; then
   source "{{ $brewPrefix }}/etc/grc.zsh"
 fi
-{{ end -}}
+{{- end }}
 {{ end -}}
