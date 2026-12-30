@@ -30,11 +30,15 @@ README.md
 .kiro
 {{ end }}
 
+{{ if ne .chezmoi.os "darwin" }}
+.hushlogin
+{{ end }}
+
 {{ if not (or (lookPath "antidote") (stat "/opt/homebrew/opt/antidote") (stat "/usr/local/opt/antidote")) }}
 .zsh_plugins.txt
 {{ end }}
 
-{{ if or (ne .chezmoi.hostname "MDTMAC664160VV4") (not (lookPath "caddy")) }}
+{{ if not (lookPath "caddy") }}
 Caddyfile
 {{ end }}
 

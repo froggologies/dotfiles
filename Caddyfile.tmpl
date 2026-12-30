@@ -1,3 +1,5 @@
+{{ if eq .chezmoi.hostname "MDTMAC664160VV4" -}}
+
 http://9router.cloud.run.localhost {
     reverse_proxy https://9router.cloud.run {
         transport http {
@@ -5,3 +7,5 @@ http://9router.cloud.run.localhost {
         }
     }
 }
+
+{{- end }}

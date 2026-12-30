@@ -1,5 +1,3 @@
-{{ if eq .chezmoi.os "darwin" -}}
-
 #!/bin/sh
 
 # Mise hash: {{ include "./dot_config/mise/config.toml" | sha256sum }}
@@ -7,5 +5,3 @@
 echo "\033[1;38;5;11m\n❯ Synchronizing mise tools\033[0m"
 mise install
 mise prune -y
-
-{{- end }}
