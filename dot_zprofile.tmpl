@@ -1,10 +1,16 @@
+{{- define "load" -}}
+{{- $out := includeTemplate .t .d | trim -}}
+{{- if $out }}{{ $out }}
+
+{{ end -}}
+{{- end -}}
+{{ template "load" dict "t" "zprofile/kiro_pre.tmpl" "d" . -}}
 typeset -U path PATH
 
-{{ includeTemplate "zprofile/kiro_pre.tmpl" . }}
-{{ includeTemplate "zprofile/brew.tmpl" . }}
+{{ template "load" dict "t" "zprofile/brew.tmpl" "d" . -}}
 export EDITOR=nvim
-
 export PATH="$HOME/.local/bin:$PATH"
-{{ includeTemplate "zprofile/antigravity.tmpl" . -}}
-{{ includeTemplate "zprofile/gcloud.tmpl" . }}
-{{ includeTemplate "zprofile/kiro_post.tmpl" . }}
+
+{{ template "load" dict "t" "zprofile/antigravity.tmpl" "d" . -}}
+{{ template "load" dict "t" "zprofile/gcloud.tmpl" "d" . -}}
+{{ template "load" dict "t" "zprofile/kiro_post.tmpl" "d" . -}}
