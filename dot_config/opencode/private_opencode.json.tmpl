@@ -1,0 +1,58 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "username": "frog",
+  "plugins": ["@warp-dot-dev/opencode-warp"],
+  "formatter": true,
+  "update": "notify",
+  "snapshots": true,
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git worktree *", "effect": "ask" },
+    { "action": "shell", "resource": "diff *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" }
+  ],
+  "providers": {
+    "9Router": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://9router.cloud.run.localhost/v1",
+        "apiKey": "{{ .apiKey9Router }}"
+      },
+      "models": {
+        "ag/gemini-3.8-flash-tiered": {
+          "modelID": "ag/gemini-3.8-flash-tiered",
+          "name": "Gemini 3.8 Flash",
+          "capabilities": {
+            "input": ["text", "image", "video", "audio", "pdf"],
+            "output": ["text"],
+            "tools": true
+          },
+          "compatibility": {
+            
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536,
+            "input": 1048576
+          },
+          "cost": {
+            "input": 1.50,
+            "output": 7.50,
+            "cache": {
+              "read": 0.15,
+              "write": 0.15
+            }
+          }
+        }
+      }
+    }
+  }
+}
