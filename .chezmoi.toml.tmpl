@@ -1,0 +1,11 @@
+{{- $9RouterApiKey := promptStringOnce . "9RouterApiKey" "Enter 9Router API key" -}}
+
+[git]
+    autoCommit = true
+
+color = true
+interactive = true
+progress = true
+
+[data]
+    9RouterApiKey = {{ $9RouterApiKey | quote }}
