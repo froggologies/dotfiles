@@ -1,0 +1,11 @@
+{{- if lookPath "eza" }}
+# eza
+alias ls="eza --icons=auto --group-directories-first"
+alias ll="ls -l"
+alias la="ls -la"
+alias lt="ls -T"
+{{- else }}
+# ls
+alias ll="ls -l"
+alias la="ls -la"
+{{- end }}

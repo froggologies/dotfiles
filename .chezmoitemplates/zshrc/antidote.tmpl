@@ -1,0 +1,8 @@
+{{- if lookPath "brew" }}
+{{- $brewPrefix := output "brew" "--prefix" | trim }}
+# antidote
+if [[ -f "{{ $brewPrefix }}/opt/antidote/share/antidote/antidote.zsh" ]]; then
+  source "{{ $brewPrefix }}/opt/antidote/share/antidote/antidote.zsh"
+  antidote load
+fi
+{{- end }}

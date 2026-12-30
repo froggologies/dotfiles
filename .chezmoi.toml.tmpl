@@ -1,0 +1,8 @@
+{{- $apiKey9Router := promptStringOnce . "apiKey9Router" "Enter 9Router API key" -}}
+
+color = true
+interactive = true
+progress = true
+
+[data]
+    apiKey9Router = {{ $apiKey9Router | quote }}

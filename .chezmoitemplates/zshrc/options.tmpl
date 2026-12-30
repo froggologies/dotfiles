@@ -1,0 +1,19 @@
+# options
+setopt autocd
+setopt correct
+setopt appendhistory
+setopt sharehistory
+setopt hist_ignore_space
+setopt hist_ignore_all_dups
+setopt hist_save_no_dups
+setopt hist_find_no_dups
+
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+HISTDUP=erase
+
+bindkey "^p" history-search-backward
+bindkey "^n" history-search-forward
+autoload -Uz select-word-style
+select-word-style bash

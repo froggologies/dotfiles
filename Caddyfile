@@ -1,0 +1,7 @@
+http://9router.cloud.run.localhost {
+	reverse_proxy https://9router.cloud.run {
+		transport http {
+			network_proxy url http://10.243.215.222:52228
+		}
+	}
+}

@@ -1,190 +1,21 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{- define "load" -}}
+{{- $out := includeTemplate .t .d | trim -}}
+{{- if $out }}{{ $out }}
 
-# Kiro CLI pre block. Keep at the top of this file.
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
-  [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh"
-fi
-
-# =============================================================================
-# Environment & Path
-# =============================================================================
-export HOMEBREW_PREFIX="$(brew --prefix)"
-
-# =============================================================================
-# Plugins (Antidote)
-# =============================================================================
-# Initialize plugins statically with ${ZDOTDIR:-~}/.zsh_plugins.txt
-# Must be loaded before compinit to ensure completions are registered
-source "${HOMEBREW_PREFIX}/opt/antidote/share/antidote/antidote.zsh"
-antidote load
-
-# =============================================================================
-# Options & History
-# =============================================================================
-setopt autocd
-setopt correct
-setopt appendhistory
-setopt sharehistory
-setopt hist_ignore_space
-setopt hist_ignore_all_dups
-setopt hist_ignore_dups
-setopt hist_save_no_dups
-setopt hist_find_no_dups
-
-HISTSIZE=50000
-SAVEHIST=50000
-HISTDUP=erase
-
-bindkey "^p" history-search-backward
-bindkey "^n" history-search-forward
-autoload -Uz select-word-style
-select-word-style bash
-
-# =============================================================================
-# Completions
-# =============================================================================
-autoload -U compinit
-compinit
-
-# Google Cloud SDK completion
-if [[ -f "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc" ]]; then
-    source "${HOMEBREW_PREFIX}/share/google-cloud-sdk/completion.zsh.inc"
-fi
-
-# Terraform completion
-complete -o nospace -C "$(command -v terraform)" terraform
-
-# =============================================================================
-# Tools & Integrations
-# =============================================================================
-# mise
-eval "$(mise activate zsh)"
-
-# oh-my-posh
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ]; then
-    eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/froggologies.omp.yaml)"
-fi
-
-# =============================================================================
-# FZF Configuration
-# =============================================================================
-# Set up fzf key bindings and fuzzy completion
-# source <(fzf --zsh)
-
-# Catppuccin Macchiato Theme
-# fzf_colors=(
-#   "bg+:#313244"           # Surface 0
-#   "spinner:#F5E0DC"       # Rosewater
-#   "hl:#F38BA8"            # Red
-#   "fg:#CDD6F4"            # Text
-#   "header:#F38BA8"        # Red
-#   "info:#CBA6F7"          # Mauve
-#   "pointer:#F5E0DC"       # Rosewater
-#   "marker:#B4BEFE"        # Lavender
-#   "fg+:#CDD6F4"           # Text
-#   "prompt:#CBA6F7"        # Mauve
-#   "hl+:#F38BA8"           # Red
-#   "selected-bg:#45475A"   # Surface 1
-#   "border:#6C7086"        # Overlay 0
-#   "label:#CDD6F4"         # Text
-# )
-# FZF_COLORS="${(j:,:)fzf_colors}"
-# unset fzf_colors
-
-# Shared fzf flags
-# FZF_BASE_OPTS="
-# --layout=reverse
-# --height=60%
-# --bind=ctrl-o:toggle-preview
-# --color=${FZF_COLORS}
-# "
-
-# export FZF_DEFAULT_OPTS="
-# ${FZF_BASE_OPTS}
-# --style=full
-# --preview 'fzf-preview {}'
-# --input-label ' Input '
-# --header-label ' File Type '
-# --bind 'focus:transform-header:file --brief {}'
-# --bind 'result:transform-list-label:
-#   if [[ -z \$FZF_QUERY ]]; then
-#     echo \" \$FZF_MATCH_COUNT items \"
-#   else
-#     echo \" \$FZF_MATCH_COUNT matches for [\$FZF_QUERY] \"
-#   fi
-# '
-# --bind 'focus:transform-preview-label:[[ -n {} ]] && printf \" 󰷊 [%s] \" {}'
-# --bind 'focus:+transform-header:file --brief {} || echo \"No file selected\"'
-# --bind 'ctrl-r:change-list-label( Reloading the list )+reload(sleep 2; git ls-files)'
-# "
-
-# disable sort when completing `git checkout`
-# zstyle ':completion:*:git-checkout:*' sort false
-# set descriptions format to enable group support
-# NOTE: don't use escape sequences (like '%F{red}%d%f') here, fzf-tab will ignore them
-# zstyle ':completion:*:descriptions' format '[%d]'
-# set list-colors to enable filename colorizing
-# zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
-# force zsh not to show completion menu, which allows fzf-tab to capture the unambiguous prefix
-# zstyle ':completion:*' menu no
-# Case-insensitive completion
-# zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-# # switch group using `<` and `>`
-# zstyle ':fzf-tab:*' switch-group '<' '>'
-
-# # fzf-tab configuration
-# zstyle ':fzf-tab:*' fzf-flags ${=FZF_BASE_OPTS} --border --preview-window=hidden
-
-# # fzf-tab preview
-# zstyle ':fzf-tab:complete:*' fzf-preview 'fzf-preview ${realpath}'
-
-# # fzf-tab header
-# zstyle ':fzf-tab:complete:*' fzf-bindings 'focus:transform-header({_FTB_INIT_}fzf-header "$realpath")'
-
-# =============================================================================
-# Aliases & Functions
-# =============================================================================
-alias ...="cd ../../"
-alias ....="cd ../../../"
-alias .....="cd ../../../../"
-alias ls="eza --icons=auto --group-directories-first"
-alias ll="ls -l"
-alias la="ls -la"
-alias lt="ls -T"
-alias cb='for i in {0..15}; do printf "%3d: \e[48;5:${i}m   \e[0m " $i; [[ $((($i+1)%8)) == 0 ]] && echo; done'
-
-alias k='kubectl'
-
-man() {
-  command man "$@" | col -bx | bat -l man --paging=always --style=plain
-}
-
-# Sketchybar interactivity overloads
-function brew() {
-  command brew "$@"
-
-  if [[ $* =~ (upgrade|update|outdated) ]]; then
-    sketchybar --trigger brew_update
-  fi
-}
-
-function chezmoi() {
-  command chezmoi "$@"
-
-  if [[ $* =~ apply ]]; then
-    sketchybar --trigger brew_update
-  fi
-}
-
-# Set grc aliases
-[[ -s "/opt/homebrew/etc/grc.zsh" ]] && source /opt/homebrew/etc/grc.zsh
-
-# Added by Antigravity IDE
-export PATH="/Users/frog/.antigravity-ide/antigravity-ide/bin:$PATH"
-
-# Kiro CLI post block. Keep at the bottom of this file.
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && [ "$TERM_PROGRAM" != "WarpTerminal" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
-  [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
-fi
-
-{{- end }}
+{{ end -}}
+{{- end -}}
+{{ template "load" dict "t" "zshrc/kiro_pre.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/options.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/brew.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/antidote.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/completions.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/gcloud.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/terraform.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/mise.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/oh-my-posh.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/grc.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/aliases.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/eza.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/kubectl.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/bat.tmpl" "d" . -}}
+{{ template "load" dict "t" "zshrc/kiro_post.tmpl" "d" . -}}
