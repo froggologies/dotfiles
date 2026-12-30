@@ -1,26 +1,22 @@
-{{- $modules := list
-  "zsh/kiro_pre.tmpl"
-  "zsh/antigravity.tmpl"
-  "zsh/options.tmpl"
-  "zsh/brew.tmpl"
-  "zsh/completions.tmpl"
-  "zsh/antidote.tmpl"
-  "zsh/gcloud.tmpl"
-  "zsh/terraform.tmpl"
-  "zsh/mise.tmpl"
-  "zsh/oh-my-posh.tmpl"
-  "zsh/grc.tmpl"
-  "zsh/aliases.tmpl"
-  "zsh/eza.tmpl"
-  "zsh/kubectl.tmpl"
-  "zsh/bat.tmpl"
-  "zsh/kiro_post.tmpl"
--}}
-{{- $blocks := list -}}
-{{- range $modules -}}
-  {{- $content := includeTemplate . $ | trim -}}
-  {{- if $content -}}
-    {{- $blocks = append $blocks $content -}}
-  {{- end -}}
+{{- define "load" -}}
+{{- $out := includeTemplate .t .d | trim -}}
+{{- if $out }}{{ $out }}
+
+{{ end -}}
 {{- end -}}
-{{ $blocks | join "\n\n" }}
+{{ template "load" dict "t" "zsh/kiro_pre.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/antigravity.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/options.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/brew.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/completions.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/antidote.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/gcloud.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/terraform.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/mise.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/oh-my-posh.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/grc.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/aliases.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/eza.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/kubectl.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/bat.tmpl" "d" . -}}
+{{ template "load" dict "t" "zsh/kiro_post.tmpl" "d" . -}}
