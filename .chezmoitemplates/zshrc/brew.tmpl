@@ -2,6 +2,6 @@
 {{- $brewPrefix := output "brew" "--prefix" | trim }}
 # brew
 if [[ -d "{{ $brewPrefix }}/share/zsh-completions" ]]; then
-  fpath=("{{ $brewPrefix }}/share/zsh-completions" $fpath)
+    fpath=("{{ $brewPrefix }}/share/zsh-completions" $fpath)
 fi
 {{- end }}

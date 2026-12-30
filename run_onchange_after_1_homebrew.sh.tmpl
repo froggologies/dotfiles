@@ -1,6 +1,6 @@
 {{- $brewfileRel := printf "src/%s.Brewfile" .chezmoi.hostname -}}
 {{- if not (stat (joinPath .chezmoi.sourceDir $brewfileRel)) -}}
-  {{- $brewfileRel = "src/Brewfile" -}}
+    {{- $brewfileRel = "src/Brewfile" -}}
 {{- end -}}
 #!/bin/sh
 

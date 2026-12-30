@@ -2,12 +2,12 @@
 
 # color based on catppuccin
 options=(
-	style=round
-	width=6.0
-	hidpi=off
-	active_color=0xfff38ba8
-	inactive_color=0xff585b70
-	blacklist="Loop"
+    style=round
+    width=6.0
+    hidpi=off
+    active_color=0xfff38ba8
+    inactive_color=0xff585b70
+    blacklist="Loop"
 )
 
 borders "${options[@]}"
