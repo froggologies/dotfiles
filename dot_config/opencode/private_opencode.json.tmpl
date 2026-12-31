@@ -1,3 +1,7 @@
+{{- $routerUrl := "https://9router.cloud.run/v1" -}}
+{{- if (output "sh" "-c" "ipconfig getpacket $(route -n get default 2>/dev/null | awk \"/interface:/{print \\$2}\") 2>/dev/null" | contains "supporting.corp.bankmandiri.co.id") -}}
+{{-   $routerUrl = "http://9router.cloud.run.localhost/v1" -}}
+{{- end -}}
 {
   "$schema": "https://opencode.ai/config.json",
   "username": "frog",
@@ -23,7 +27,7 @@
     "9Router": {
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://9router.cloud.run.localhost/v1",
+        "baseURL": {{ $routerUrl | toJson }},
         "apiKey": "{{ .apiKey9Router }}"
       },
       "models": {
