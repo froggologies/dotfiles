@@ -2,6 +2,14 @@
 
 # Mise hash: {{ include "./dot_config/mise/config.toml" | sha256sum }}
 
-echo "\033[1;38;5;11m\n❯ Synchronizing mise tools\033[0m"
+BOLD_YELLOW='\033[1;33m'
+BOLD_GREEN='\033[1;32m'
+RESET='\033[0m'
+
+printf "\n${BOLD_GREEN}Synchronizing mise${RESET}\n"
+
+printf "\n${BOLD_YELLOW}❯ Install${RESET}\n"
 mise install
+
+printf "\n${BOLD_YELLOW}❯ Prune${RESET}\n"
 mise prune -y

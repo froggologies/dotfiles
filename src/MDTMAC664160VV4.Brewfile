@@ -1,3 +1,8 @@
+# Taps
+tap 'en3sis/tap'
+tap 'felixkratz/formulae'
+tap 'tnk-studio/tools'
+
 # Core & Shell
 brew 'antidote'
 brew 'bat'
@@ -61,6 +66,7 @@ cask 'zed'
 
 # Productivity & Utilities
 cask 'chatgpt'
+cask 'figxit'
 cask 'librewolf'
 cask 'loop'
 cask 'microsoft-teams'
