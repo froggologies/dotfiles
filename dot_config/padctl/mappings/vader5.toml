@@ -25,42 +25,6 @@ sensitivity = 1.0
 [dpad]
 mode = "gamepad"
 
-# Aim mode (hold LM): gyro → right stick for camera/aim
-[[layer]]
-name = "aim"
-trigger = "LM"
-activation = "hold"
-hold_timeout = 200
-
-[layer.gyro]
-mode = "joystick"
-target = "right_stick"
-sensitivity = 60.0
-deadzone = 40
-smoothing = 0.4
-invert_y = true
-blend_stick = true
-
-# Mouse mode (hold RM): gyro + right stick → cursor, A/B → mouse clicks
-[[layer]]
-name = "mouse"
-trigger = "RM"
-activation = "hold"
-hold_timeout = 150
-
-[layer.remap]
-A = "mouse_left"
-B = "mouse_right"
-
-[layer.stick_right]
-mode = "mouse"
-sensitivity = 40.0
-deadzone = 2000
-suppress_gamepad = true
-
-[layer.gyro]
-mode = "mouse"
-sensitivity = 60.0
-deadzone = 40
-smoothing = 0.4
-invert_y = true
+[remap]
+LM = "M3"
+RM = "M4"
