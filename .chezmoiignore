@@ -2,6 +2,13 @@ doc
 src
 README.md
 
+{{ if ne .chezmoi.osRelease.id "steamos" }}
+dot_config/padctl
+dot_config/systemd/user/padctl.service
+dot_local/bin/executable_padctl*
+padctl.sh
+{{ end }}
+
 {{ if not (lookPath "borders") }}
 .config/borders
 {{ end }}
