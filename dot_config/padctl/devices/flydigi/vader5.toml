@@ -85,7 +85,7 @@ source = { offset = 11, size = 4 }
 #   RM = 23   (top paddle, right shoulder)
 # Comment syntax does not work inside TOML inline tables, so the bits
 # remain present below but the output side controls whether they fire.
-map = { DPadUp = 0, DPadRight = 1, DPadDown = 2, DPadLeft = 3, A = 4, B = 5, Select = 6, X = 7, Y = 8, Start = 9, LB = 10, RB = 11, LS = 14, RS = 15, C = 16, Z = 17, M1 = 18, M2 = 19, M3 = 20, M4 = 21, LM = 22, RM = 23, O = 24, Home = 27 }
+map = { DPadUp = 0, DPadRight = 1, DPadDown = 2, DPadLeft = 3, A = 4, B = 5, Select = 6, X = 7, Y = 8, Start = 9, LB = 10, RB = 11, LS = 14, RS = 15, C = 16, Z = 17, M1 = 19, M2 = 18, M3 = 21, M4 = 20, LM = 22, RM = 23, O = 24, Home = 27 }
 
 # --- Commands ---
 # Rumble goes to the XInput endpoint on IF0, not the IF1 vendor channel. The
