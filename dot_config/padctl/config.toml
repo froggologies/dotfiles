@@ -1,0 +1,6 @@
+version = 1
+
+[[device]]
+name = "Flydigi Vader 5 Pro"
+default_mapping = "vader5"
+output_profile = "dualsense-edge-native"
