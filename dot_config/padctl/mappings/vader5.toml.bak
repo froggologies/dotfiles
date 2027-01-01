@@ -1,8 +1,0 @@
-name = "vader5"
-
-[remap]
-LM = "KEY_F13"
-RM = "KEY_F14"
-
-[gyro]
-mode = "off"
