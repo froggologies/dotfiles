@@ -30,12 +30,21 @@ README.md
 .kiro
 {{ end }}
 
+{{ if not (lookPath "opencommit") }}
+.opencommit
+{{ end }}
+
 {{ if ne .chezmoi.os "darwin" }}
 .hushlogin
 {{ end }}
 
 {{ if not (or (lookPath "antidote") (stat "/opt/homebrew/opt/antidote") (stat "/usr/local/opt/antidote")) }}
 .zsh_plugins.txt
+{{ end }}
+
+{{ if ne .chezmoi.os "zsh" }}
+.zprofile
+.zshrc
 {{ end }}
 
 {{ if not (lookPath "caddy") }}

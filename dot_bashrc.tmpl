@@ -1,4 +1,13 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.hostname "steamdeck") -}}
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+[[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin:$PATH"
+{{- end }}
 
 export HISTCONTROL=ignoredups:erasedups
 export HISTSIZE=10000
@@ -32,5 +41,3 @@ elif [ -f /etc/bash_completion ]; then
 fi
 
 PROMPT_COMMAND='PS1_CMD1=$(git branch --show-current 2>/dev/null)'; PS1='\[\e[92;1m\]\u\[\e[97m\]@\[\e[92m\]\H\[\e[0m\] \[\e[93;1m\]\t\[\e[0m\] \[\e[91;1m\]$?\[\e[0m\] \[\e[94;1m\]\w\[\e[0m\] \[\e[38;5;202;1m\]${PS1_CMD1}\n\[\e[39m\]>\[\e[0m\] '
-
-{{- end }}
