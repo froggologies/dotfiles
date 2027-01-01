@@ -19,13 +19,22 @@ printf "\n${BOLD_GREEN}Synchronizing padctl${RESET}\n"
 SOURCE_DIR={{ .chezmoi.sourceDir | quote }}
 PADCTL_ETC="$SOURCE_DIR/src/padctl/etc"
 
-sudo cp "$PADCTL_ETC/udev/rules.d/"*.rules /etc/udev/rules.d/
-sudo cp "$PADCTL_ETC/modules-load.d/padctl.conf" /etc/modules-load.d/
-sudo cp "$PADCTL_ETC/atomic-update.conf.d/padctl.conf" /etc/atomic-update.conf.d/
-sudo udevadm control --reload-rules || true
-sudo loginctl enable-linger "$(id -un)" 2>/dev/null || true
+host() {
+    if command -v distrobox-host-exec >/dev/null 2>&1; then
+        distrobox-host-exec "$@"
+    else
+        "$@"
+    fi
+}
 
-# Reload and restart service
-systemctl --user daemon-reload
-systemctl --user enable --now padctl.service
-systemctl --user restart padctl.service
+host sh -c '
+    sudo -v
+    sudo cp "$1/udev/rules.d/"*.rules /etc/udev/rules.d/
+    sudo cp "$1/modules-load.d/padctl.conf" /etc/modules-load.d/
+    sudo cp "$1/atomic-update.conf.d/padctl.conf" /etc/atomic-update.conf.d/
+    sudo udevadm control --reload-rules
+    sudo loginctl enable-linger "$(id -un)"
+    systemctl --user daemon-reload
+    systemctl --user enable --now padctl.service
+    systemctl --user restart padctl.service
+' sh "$PADCTL_ETC"

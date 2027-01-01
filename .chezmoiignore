@@ -2,7 +2,7 @@ doc
 src
 README.md
 
-{{ if ne .chezmoi.osRelease.id "steamos" }}
+{{ if not (contains "valve" .chezmoi.kernel.osrelease) }}
 dot_config/padctl
 dot_config/systemd/user/padctl.service
 dot_local/bin/executable_padctl*
