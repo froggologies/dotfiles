@@ -1,157 +1,48 @@
 #!/bin/sh
-# Setup padctl on SteamOS / Linux using chezmoi
-# Clones user's padctl repo to a temporary directory, installs binaries and udev rules,
-# and activates the user service.
+set -e
 
-BOLD_YELLOW='\033[1;33m'
-BOLD_GREEN='\033[1;32m'
-RESET='\033[0m'
-
-printf "\n${BOLD_GREEN}Synchronizing padctl installation from repository${RESET}\n"
-
-TMP_DIR=$(mktemp -d /tmp/padctl-install.XXXXXX)
-trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
-
-REPO_URL="https://github.com/froggologies/padctl.git"
-BRANCH="feat/steamos-support"
-
-printf "${BOLD_YELLOW}❯ Cloning padctl (%s branch %s)...${RESET}\n" "$REPO_URL" "$BRANCH"
-git clone --depth 1 -b "$BRANCH" "$REPO_URL" "$TMP_DIR/padctl"
-
-PADCTL_SRC="$TMP_DIR/padctl"
-mkdir -p "$HOME/.local/bin"
-
-# 1. Install or export binaries
+# Export padctl from distrobox if available
 if command -v distrobox-export >/dev/null 2>&1 && [ -x "/usr/local/bin/padctl" ]; then
-    printf "${BOLD_YELLOW}❯ Exporting padctl binary from distrobox arch-dev to %s/.local/bin...${RESET}\n" "$HOME"
     distrobox-export --bin /usr/local/bin/padctl --export-path "$HOME/.local/bin" 2>/dev/null || true
-elif [ -x "$HOME/Projects/padctl/bin/padctl" ]; then
-    printf "${BOLD_YELLOW}❯ Copying existing padctl binary from local build...${RESET}\n"
-    cp "$HOME/Projects/padctl/bin/padctl"* "$HOME/.local/bin/" 2>/dev/null || true
-    chmod +x "$HOME/.local/bin/padctl"* 2>/dev/null || true
 fi
 
-# 2. Copy reconnect launch scripts from repo to ~/.local/bin/
-# Ensure paths inside point to ~/.local/bin
-if [ -f "$PADCTL_SRC/src/cli/install/phase.zig" ]; then
-    cat > "$HOME/.local/bin/padctl-reconnect-launch" << 'EOF'
-#!/bin/sh
-if [ -d /run/systemd/system ]; then
-    exec /usr/bin/systemd-run --no-block "$HOME/.local/bin/padctl-reconnect"
-fi
-setsid "$HOME/.local/bin/padctl-reconnect" </dev/null >/dev/null 2>&1 &
-EOF
-    chmod +x "$HOME/.local/bin/padctl-reconnect-launch"
+# Clone padctl repo to get latest device definitions and udev rules
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
 
-    cat > "$HOME/.local/bin/padctl-reconnect" << 'EOF'
-#!/bin/bash
-mkdir -p /run/padctl
-exec 200>/run/padctl/padctl-reconnect.lock
-flock -n 200 || exit 0
+git clone --depth 1 -b feat/steamos-support https://github.com/froggologies/padctl.git "$TMP_DIR/padctl"
 
-sleep 1
-padctl_bin="$HOME/.local/bin/padctl"
-
-run_padctl_switch() {
-    local sock="$1"
-    shift
-    if [[ "$sock" == /run/user/*/padctl.sock ]]; then
-        local uid passwd user home
-        uid="$(stat -c %u "$sock" 2>/dev/null)" || return 1
-        passwd="$(getent passwd "$uid")" || return 1
-        IFS=: read -r user _ _ _ _ home _ <<< "$passwd"
-        [ -n "$user" ] && [ -n "$home" ] || return 1
-        command -v runuser >/dev/null 2>&1 || return 1
-        runuser -u "$user" -- env -u XDG_CONFIG_HOME HOME="$home" USER="$user" LOGNAME="$user" XDG_RUNTIME_DIR="/run/user/$uid" "$padctl_bin" switch "$@" --socket "$sock"
-        return $?
-    fi
-    "$padctl_bin" switch "$@" --socket "$sock"
-}
-
-sockets=()
-for sock in /run/user/*/padctl.sock; do
-    [ -S "$sock" ] && sockets+=("$sock")
-done
-[ -S /run/padctl/padctl.sock ] && sockets+=("/run/padctl/padctl.sock")
-[ ${#sockets[@]} -eq 0 ] && exit 0
-
-for sock in "${sockets[@]}"; do
-    run_padctl_switch "$sock" 2>/dev/null || true
-done
-EOF
-    chmod +x "$HOME/.local/bin/padctl-reconnect"
-fi
-
-# 3. Synchronize device configs from repo into ~/.config/padctl/devices
-printf "${BOLD_YELLOW}❯ Syncing device configs from repo to %s/.config/padctl/devices...${RESET}\n" "$HOME"
+# Sync device definitions to user config
 mkdir -p "$HOME/.config/padctl/devices"
-cp -r "$PADCTL_SRC/devices/"* "$HOME/.config/padctl/devices/"
+cp -r "$TMP_DIR/padctl/devices/"* "$HOME/.config/padctl/devices/"
 
-# 4. Generate & install udev rules and persistence via sudo
+# Generate and install udev rules and system persistence
 if command -v sudo >/dev/null 2>&1; then
-    printf "${BOLD_YELLOW}❯ Generating udev rules from repository...${RESET}\n"
-    UDEV_TMP="$TMP_DIR/udev"
-    mkdir -p "$UDEV_TMP"
-
-    # Copy template rules
-    if [ -f "$PADCTL_SRC/udev/90-padctl.rules" ]; then
-        cp "$PADCTL_SRC/udev/90-padctl.rules" "$UDEV_TMP/90-padctl.rules"
-    fi
-
-    # If padctl binary is executable, generate fresh rules using the cloned devices
+    # Generate rules with padctl if present, fallback to raw repo rules
     if [ -x "$HOME/.local/bin/padctl" ]; then
         "$HOME/.local/bin/padctl" install --destdir "$TMP_DIR/staging" --immutable --no-start --no-enable --no-user-service 2>/dev/null || true
-        if [ -d "$TMP_DIR/staging/etc/udev/rules.d" ]; then
-            cp "$TMP_DIR/staging/etc/udev/rules.d/"*.rules "$UDEV_TMP/" 2>/dev/null || true
-        fi
+        RULES_DIR="$TMP_DIR/staging/etc/udev/rules.d"
+    else
+        RULES_DIR="$TMP_DIR/padctl/udev"
     fi
 
-    # Fallback to existing rules if staging didn't populate
-    if [ ! -f "$UDEV_TMP/60-padctl.rules" ] && [ -f "$HOME/Projects/padctl/udev-rules/60-padctl.rules" ]; then
-        cp "$HOME/Projects/padctl/udev-rules/"*.rules "$UDEV_TMP/"
+    # Point reconnect script to ~/.local/bin
+    if [ -f "$RULES_DIR/60-padctl.rules" ]; then
+        sed -i 's|/usr/local/bin/padctl-reconnect-launch|'"$HOME"'/.local/bin/padctl-reconnect-launch|g' "$RULES_DIR/60-padctl.rules"
     fi
 
-    # Ensure reconnect launch path points to ~/.local/bin
-    if [ -f "$UDEV_TMP/60-padctl.rules" ]; then
-        sed -i 's|/usr/local/bin/padctl-reconnect-launch|'"$HOME"'/.local/bin/padctl-reconnect-launch|g' "$UDEV_TMP/60-padctl.rules"
-    fi
+    # Install udev rules and SteamOS persistence
+    sudo cp "$RULES_DIR"/*.rules /etc/udev/rules.d/
+    sudo mkdir -p /etc/modules-load.d /etc/atomic-update.conf.d
+    printf "uhid\nuinput\n" | sudo tee /etc/modules-load.d/padctl.conf > /dev/null
+    printf "/etc/udev/rules.d/*padctl*.rules\n/etc/modules-load.d/padctl.conf\n" | sudo tee /etc/atomic-update.conf.d/padctl.conf > /dev/null
 
-    printf "${BOLD_YELLOW}❯ Installing udev rules to /etc/udev/rules.d/...${RESET}\n"
-    sudo cp "$UDEV_TMP"/*.rules /etc/udev/rules.d/
-
-    printf "${BOLD_YELLOW}❯ Configuring kernel modules in /etc/modules-load.d/padctl.conf...${RESET}\n"
-    sudo mkdir -p /etc/modules-load.d
-    sudo tee /etc/modules-load.d/padctl.conf > /dev/null << 'EOF'
-uhid
-uinput
-EOF
-
-    printf "${BOLD_YELLOW}❯ Configuring SteamOS atomic-update persistence...${RESET}\n"
-    sudo mkdir -p /etc/atomic-update.conf.d
-    sudo tee /etc/atomic-update.conf.d/padctl.conf > /dev/null << 'EOF'
-/etc/udev/rules.d/*padctl*.rules
-/etc/modules-load.d/padctl.conf
-EOF
-
-    printf "${BOLD_YELLOW}❯ Reloading udev rules...${RESET}\n"
-    sudo udevadm control --reload-rules 2>/dev/null || true
-    sudo udevadm trigger 2>/dev/null || true
-
-    if command -v loginctl >/dev/null 2>&1; then
-        user=$(id -un 2>/dev/null || true)
-        if [ -n "$user" ]; then
-            printf "${BOLD_YELLOW}❯ Enabling user linger for %s (Gaming Mode auto-start)...${RESET}\n" "$user"
-            sudo loginctl enable-linger "$user" 2>/dev/null || true
-        fi
-    fi
+    sudo udevadm control --reload-rules || true
+    sudo udevadm trigger || true
+    sudo loginctl enable-linger "$(id -un)" 2>/dev/null || true
 fi
 
-# 5. Enable and restart user service
-if command -v systemctl >/dev/null 2>&1; then
-    printf "${BOLD_YELLOW}❯ Reloading and restarting padctl.service...${RESET}\n"
-    systemctl --user daemon-reload 2>/dev/null || true
-    systemctl --user enable --now padctl.service 2>/dev/null || true
-    systemctl --user restart padctl.service 2>/dev/null || true
-fi
-
-printf "${BOLD_GREEN}padctl installation complete!${RESET}\n"
+# Reload and restart service
+systemctl --user daemon-reload
+systemctl --user enable --now padctl.service
+systemctl --user restart padctl.service

@@ -1,0 +1,34 @@
+#!/bin/bash
+mkdir -p /run/padctl
+exec 200>/run/padctl/padctl-reconnect.lock
+flock -n 200 || exit 0
+
+sleep 1
+padctl_bin="$HOME/.local/bin/padctl"
+
+run_padctl_switch() {
+    local sock="$1"
+    shift
+    if [[ "$sock" == /run/user/*/padctl.sock ]]; then
+        local uid passwd user home
+        uid="$(stat -c %u "$sock" 2>/dev/null)" || return 1
+        passwd="$(getent passwd "$uid")" || return 1
+        IFS=: read -r user _ _ _ _ home _ <<< "$passwd"
+        [ -n "$user" ] && [ -n "$home" ] || return 1
+        command -v runuser >/dev/null 2>&1 || return 1
+        runuser -u "$user" -- env -u XDG_CONFIG_HOME HOME="$home" USER="$user" LOGNAME="$user" XDG_RUNTIME_DIR="/run/user/$uid" "$padctl_bin" switch "$@" --socket "$sock"
+        return $?
+    fi
+    "$padctl_bin" switch "$@" --socket "$sock"
+}
+
+sockets=()
+for sock in /run/user/*/padctl.sock; do
+    [ -S "$sock" ] && sockets+=("$sock")
+done
+[ -S /run/padctl/padctl.sock ] && sockets+=("/run/padctl/padctl.sock")
+[ ${#sockets[@]} -eq 0 ] && exit 0
+
+for sock in "${sockets[@]}"; do
+    run_padctl_switch "$sock" 2>/dev/null || true
+done

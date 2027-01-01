@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ -d /run/systemd/system ]; then
+    exec /usr/bin/systemd-run --no-block "$HOME/.local/bin/padctl-reconnect"
+fi
+setsid "$HOME/.local/bin/padctl-reconnect" </dev/null >/dev/null 2>&1 &
