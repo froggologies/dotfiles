@@ -1,5 +1,15 @@
 {{- $routerUrl := "https://9router.cloud.run/v1" -}}
-{{- if (output "sh" "-c" "ipconfig getpacket $(route -n get default 2>/dev/null | awk \"/interface:/{print \\$2}\") 2>/dev/null" | contains "supporting.corp.bankmandiri.co.id") -}}
+{{- $isCorp := false -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   if (output "sh" "-c" "ipconfig getpacket $(route -n get default 2>/dev/null | awk '/interface:/{print $2}') 2>/dev/null" | contains "supporting.corp.bankmandiri.co.id") -}}
+{{-     $isCorp = true -}}
+{{-   end -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   if (output "sh" "-c" "cat /etc/resolv.conf /var/lib/NetworkManager/* 2>/dev/null; resolvectl domain 2>/dev/null; resolvectl status 2>/dev/null" | contains "supporting.corp.bankmandiri.co.id") -}}
+{{-     $isCorp = true -}}
+{{-   end -}}
+{{- end -}}
+{{- if $isCorp -}}
 {{-   $routerUrl = "http://9router.cloud.run.localhost/v1" -}}
 {{- end -}}
 {
