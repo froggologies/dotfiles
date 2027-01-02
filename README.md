@@ -44,3 +44,20 @@ chezmoi edit ~/.zshrc
 chezmoi diff
 chezmoi apply
 ```
+
+## padctl
+
+```sh
+curl -fsSL \
+  https://raw.githubusercontent.com/froggologies/padctl/feat/steamos-release-installer/scripts/steamos-setup.sh \
+  | bash -s -- --mapping vader5
+```
+
+Uninstall:
+
+```sh
+sudo /var/usrlocal/bin/padctl uninstall \
+  --immutable \
+  --prefix /var/usrlocal \
+  --mapping vader5
+```
