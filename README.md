@@ -25,6 +25,7 @@ chezmoi apply
 ### 2. Post-apply Hooks
 
 `chezmoi apply` runs automated hooks:
+
 - `run_onchange_after_1_homebrew.sh.tmpl`: Runs `brew bundle` based on hostname Brewfile.
 - `run_onchange_after_2_mise.sh.tmpl`: Runs `mise install` and `mise prune -y`.
 

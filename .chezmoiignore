@@ -2,13 +2,6 @@ doc
 src
 README.md
 
-{{ if not (contains "valve" .chezmoi.kernel.osrelease) }}
-dot_config/padctl
-dot_config/systemd/user/padctl.service
-dot_local/bin/executable_padctl*
-padctl.sh
-{{ end }}
-
 {{ if not (lookPath "borders") }}
 .config/borders
 {{ end }}
@@ -27,6 +20,10 @@ padctl.sh
 
 {{ if not (lookPath "oh-my-posh") }}
 .config/oh-my-posh
+{{ end }}
+
+{{ if not (lookPath "padctl") }}
+.config/padctl
 {{ end }}
 
 {{ if not (lookPath "sketchybar") }}
