@@ -30,6 +30,10 @@ README.md
 .config/sketchybar
 {{ end }}
 
+{{ if not (contains "valve" .chezmoi.kernel.osrelease) }}
+.local/bin/reset-dns
+{{ end }}
+
 {{ if not (lookPath "kiro-cli") }}
 .kiro
 {{ end }}
